@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Discord Webhook Pro</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 15px;
+}
+
+.card {
+    width: 100%;
+    max-width: 450px;
+    backdrop-filter: blur(15px);
+    background: rgba(255,255,255,0.15);
+    border-radius: 20px;
+    padding: 25px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+    color: white;
+    animation: fadeIn 0.6s ease-in-out;
+}
+
+h1 {
+    text-align: center;
+    margin-bottom: 20px;
+    font-size: 24px;
+}
+
+label {
+    font-size: 13px;
+    opacity: 0.9;
+}
+
+input, textarea {
+    width: 100%;
+    margin-top: 5px;
+    margin-bottom: 15px;
+    padding: 12px;
+    border-radius: 12px;
+    border: none;
+    outline: none;
+    font-size: 14px;
+}
+
+textarea {
+    resize: none;
+    height: 90px;
+}
+
+input:focus, textarea:focus {
+    box-shadow: 0 0 10px rgba(255,255,255,0.6);
+}
+
+.counter {
+    text-align: right;
+    font-size: 12px;
+    margin-top: -10px;
+    margin-bottom: 10px;
+    opacity: 0.8;
+}
+
+button {
+    width: 100%;
+    padding: 14px;
+    border-radius: 15px;
+    border: none;
+    background: linear-gradient(135deg, #00c6ff, #0072ff);
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+button:hover {
+    transform: scale(1.03);
+}
+
+.status {
+    margin-top: 15px;
+    text-align: center;
+    font-size: 14px;
+}
+
+.success { color: #00ffae; }
+.error { color: #ff6b6b; }
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Extra mobile optimization */
+@media (max-width: 480px) {
+    .card {
+        padding: 20px;
+    }
+}
+</style>
+</head>
+<body>
+
+<div class="card">
+    <h1>🚀 Discord Webhook Pro</h1>
+
+    <label>Webhook URL</label>
+    <input type="text" id="webhook" placeholder="https://discord.com/api/webhooks/...">
+
+    <label>Custom Username (Optional)</label>
+    <input type="text" id="username" placeholder="Bot Name">
+
+    <label>Avatar URL (Optional)</label>
+    <input type="text" id="avatar" placeholder="https://image-link.com/avatar.png">
+
+    <label>Message</label>
+    <textarea id="message" maxlength="2000" placeholder="Type your message..."></textarea>
+    <div class="counter"><span id="count">0</span>/2000</div>
+
+    <label>Embed Color (Hex, Optional)</label>
+    <input type="text" id="color" placeholder="#5865F2">
+
+    <button onclick="sendWebhook()">Send Message</button>
+
+    <div id="status" class="status"></div>
+</div>
+
+<script>
+const messageBox = document.getElementById("message");
+const counter = document.getElementById("count");
+
+messageBox.addEventListener("input", () => {
+    counter.textContent = messageBox.value.length;
+});
+
+async function sendWebhook() {
+    const webhook = document.getElementById("webhook").value;
+    const message = messageBox.value;
+    const username = document.getElementById("username").value;
+    const avatar = document.getElementById("avatar").value;
+    const colorInput = document.getElementById("color").value;
+    const statusDiv = document.getElementById("status");
+
+    if (!webhook || !message) {
+        statusDiv.textContent = "Please enter webhook URL and message.";
+        statusDiv.className = "status error";
+        return;
+    }
+
+    let embedColor = null;
+    if (colorInput) {
+        embedColor = parseInt(colorInput.replace("#", ""), 16);
+    }
+
+    const payload = {
+        content: message
+    };
+
+    if (username) payload.username = username;
+    if (avatar) payload.avatar_url = avatar;
+
+    if (embedColor) {
+        payload.embeds = [{
+            description: message,
+            color: embedColor
+        }];
+        delete payload.content;
+    }
+
+    try {
+        const response = await fetch(webhook, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+        });
+
+        if (response.ok) {
+            statusDiv.textContent = "✅ Message Sent Successfully!";
+            statusDiv.className = "status success";
+            messageBox.value = "";
+            counter.textContent = "0";
+        } else {
+            statusDiv.textContent = "❌ Failed to send message.";
+            statusDiv.className = "status error";
+        }
+    } catch (err) {
+        statusDiv.textContent = "⚠️ Error sending webhook.";
+        statusDiv.className = "status error";
+    }
+}
+</script>
+
+</body>
+  </html>
